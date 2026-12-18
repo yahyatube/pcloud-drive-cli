@@ -1,0 +1,22 @@
+[Unit]
+Description=pCloud Native Virtual Drive (pcloud-drive-cli, Binary Protocol, No GUI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+UMask=0077
+EnvironmentFile=-%h/.config/pcloudcc/env
+ExecStartPre=/bin/sh -c 'mkdir -p "${PCLOUD_MOUNT:-%h/pCloudDrive}"'
+ExecStartPre=-/usr/bin/fusermount3 -uz "${PCLOUD_MOUNT:-%h/pCloudDrive}"
+ExecStart=%h/.local/bin/pcloudcc -u "${PCLOUD_USER}" -m "${PCLOUD_MOUNT:-%h/pCloudDrive}" --cache-size "${PCLOUD_CACHE_GB:-10}" --log-level WARNING
+ExecStopPost=-/usr/bin/fusermount3 -uz "${PCLOUD_MOUNT:-%h/pCloudDrive}"
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

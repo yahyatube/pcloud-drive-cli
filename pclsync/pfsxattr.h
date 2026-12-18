@@ -1,0 +1,61 @@
+/*
+   Copyright (c) 2014 Anton Titov.
+
+   Copyright (c) 2014 pCloud Ltd.  All rights reserved.
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions
+   are met: Redistributions of source code must retain the above
+   copyright notice, this list of conditions and the following
+   disclaimer.  Redistributions in binary form must reproduce the
+   above copyright notice, this list of conditions and the following
+   disclaimer in the documentation and/or other materials provided
+   with the distribution.  Neither the name of pCloud Ltd nor the
+   names of its contributors may be used to endorse or promote
+   products derived from this software without specific prior written
+   permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+   "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+   LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+   FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL pCloud
+   Ltd BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+   EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+   PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+   PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+   OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+   (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE
+   USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH
+   DAMAGE.
+*/
+
+#ifndef _PSYNC_FSXATTR_H
+#define _PSYNC_FSXATTR_H
+
+#include <stddef.h>
+
+#include "pfoldersync.h"
+
+#ifdef __APPLE__
+#define PFS_XATTR_IGN , uint32_t ign
+#else
+#define PFS_XATTR_IGN
+#endif
+
+int pfs_xatr_set(const char *path, const char *name, const char *value,
+                      size_t size, int flags PFS_XATTR_IGN);
+int pfs_xatr_get(const char *path, const char *name, char *value,
+                      size_t size PFS_XATTR_IGN);
+int pfs_xatr_list(const char *path, char *list, size_t size);
+int pfs_xatr_remove(const char *path, const char *name);
+
+void pfs_xatr_file_deleted(psync_fileid_t fileid);
+void pfs_xatr_folder_deleted(psync_folderid_t folderid);
+void pfs_xatr_task_deleted(uint64_t taskid);
+
+void pfs_xatr_task_to_file(uint64_t taskid, psync_fileid_t fileid);
+void pfs_xatr_task_to_folder(uint64_t taskid, psync_folderid_t folderid);
+void pfs_xatr_static_to_task(uint64_t statictaskid, uint64_t taskid);
+void pfs_xatr_file_to_task(psync_fileid_t fileid, uint64_t taskid);
+
+#endif

@@ -1,0 +1,21 @@
+# Build artifacts
+*.o
+*.a
+*.so
+*.dylib
+pcloudcc
+libpcloudcc_lib.so
+libpcloudcc_lib.dylib
+
+# Unit test binaries
+tests/test_*
+!tests/test_signal_safety.c
+
+# Static analysis & IDE
+scanresults/
+.DS_Store
+._*
+*.swp
+*~
+.vscode/
+.idea/
