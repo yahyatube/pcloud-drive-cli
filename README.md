@@ -2,7 +2,7 @@
 
 Hardened, lightweight, cross-platform headless console client and native FUSE virtual drive for **pCloud** on **Linux** and **macOS** (Apple Silicon & Intel).
 
-Built on pCloud's **native binary streaming protocol** (TLS 1.2 + SHA-256 public-key pinning) — **no Electron GUI, no REST OAuth API, no third-party relay, and zero Shared Link Traffic consumption.**
+Built on pCloud's **native binary streaming protocol** (TLS 1.2 + SHA-256 public-key pinning) — **no Electron GUI, no REST OAuth API, and no third-party relay.**
 
 ---
 

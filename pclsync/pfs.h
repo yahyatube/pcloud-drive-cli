@@ -151,7 +151,7 @@ static inline int pfs_do_lock_file(psync_openfile_t *of, const char *file,
   pfs_debug_check_lock_order(file, line);
   if (unlikely(pthread_mutex_trylock(&of->mutex))) {
 #ifdef __APPLE__
-    if (pthread_mutex_lock(&of->mutex)) {
+    if ((pthread_mutex_lock)(&of->mutex)) {
       pdbg_logf(D_ERROR,
             "could not lock mutex of file %s taken in %s:%lu by thread %s",
             of->currentname, of->lockfile, of->lockline, of->lockthread);
