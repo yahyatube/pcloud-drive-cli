@@ -95,9 +95,11 @@ else
         $(error FUSE library not found)
     endif
     COMMONFLAGS := -fsanitize=address
-    CFLAGS      = -fPIC $(COMMONFLAGS) -I. -I./pclsync -I/usr/include $(FUSE_CFLAGS) $(shell pkg-config --cflags mbedtls 2>/dev/null || echo "-I/usr/local/include")
+    MBEDTLS_LINUX_CFLAGS := $(shell MBEDTLS_PKG=$$(pkg-config --list-all 2>/dev/null | grep -E '^mbedtls[^[:space:]]*' | awk '{print $$1}' | head -1); pkg-config --cflags $${MBEDTLS_PKG:-mbedtls} 2>/dev/null || echo "-I/usr/local/include")
+    MBEDTLS_LINUX_LIBS   := $(shell MBEDTLS_PKG=$$(pkg-config --list-all 2>/dev/null | grep -E '^mbedtls[^[:space:]]*' | awk '{print $$1}' | head -1); if [ -n "$$MBEDTLS_PKG" ]; then pkg-config --libs $$MBEDTLS_PKG $$(echo $$MBEDTLS_PKG | sed 's/mbedtls/mbedx509/') $$(echo $$MBEDTLS_PKG | sed 's/mbedtls/mbedcrypto/') 2>/dev/null; else pkg-config --libs mbedtls mbedx509 mbedcrypto 2>/dev/null || echo "-L/usr/local/lib -lmbedtls -lmbedx509 -lmbedcrypto"; fi)
+    CFLAGS      = -fPIC $(COMMONFLAGS) -I. -I./pclsync -I/usr/include $(FUSE_CFLAGS) $(MBEDTLS_LINUX_CFLAGS)
     CXXFLAGS    = $(CFLAGS) -std=c++11
-    LIBLDFLAGS  = $(COMMONFLAGS) -lreadline -lpthread -ludev -lsqlite3 -lz $(shell pkg-config --libs mbedtls mbedx509 mbedcrypto 2>/dev/null || echo "-L/usr/local/lib -lmbedtls -lmbedx509 -lmbedcrypto")
+    LIBLDFLAGS  = $(COMMONFLAGS) -lreadline -lpthread -ludev -lsqlite3 -lz $(MBEDTLS_LINUX_LIBS)
     EXECLDFLAGS = $(COMMONFLAGS) $(FUSE_LIBS)
     HARDEN_CFLAGS  := -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fPIE
     HARDEN_LDFLAGS := -pie -Wl,-z,relro,-z,now

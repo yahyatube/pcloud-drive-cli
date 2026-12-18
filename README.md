@@ -36,10 +36,11 @@ Built on pCloud's **native binary streaming protocol** (TLS 1.2 + SHA-256 public
 
 ### Build, Test & Install
 ```bash
-make -j$(nproc) all
-make check
+git clone https://github.com/yahyatube/pcloud-drive-cli.git
+cd pcloud-drive-cli
 ./packaging/linux/install-linux.sh
 ```
+*(Optional: run `make check` to execute all 19 unit test suites.)*
 
 ### First-Time Login & Auto-Start (`systemd --user`)
 ```bash
@@ -68,6 +69,8 @@ brew install --cask macfuse
 
 ### 2. Build & Install
 ```bash
+git clone https://github.com/yahyatube/pcloud-drive-cli.git
+cd pcloud-drive-cli
 ./packaging/macos/build-macos.sh
 ```
 

@@ -18,11 +18,11 @@ install -m 755 ./pcloudcc "${BIN_DEST}/pcloudcc"
 install -m 644 "${SCRIPT_DIR}/pcloudcc.service" "${SYSTEMD_DIR}/pcloudcc.service"
 
 if [ ! -f "${CONF_DIR}/env" ]; then
-    cat > "${CONF_DIR}/env" <<'EOF'
+    cat > "${CONF_DIR}/env" <<EOF
 # Set your pCloud account email here:
 PCLOUD_USER=your-email@example.com
 # Virtual drive mount point:
-PCLOUD_MOUNT=%h/pCloudDrive
+PCLOUD_MOUNT=${HOME}/pCloudDrive
 # Disk cache size in GB (1 to 1024):
 PCLOUD_CACHE_GB=10
 EOF
