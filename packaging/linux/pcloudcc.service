@@ -6,11 +6,13 @@ Wants=network-online.target
 [Service]
 Type=simple
 UMask=0077
+Environment="PCLOUD_MOUNT=%h/pCloudDrive"
+Environment="PCLOUD_CACHE_GB=10"
 EnvironmentFile=-%h/.config/pcloudcc/env
-ExecStartPre=/bin/sh -c 'mkdir -p "${PCLOUD_MOUNT:-%h/pCloudDrive}"'
-ExecStartPre=-/usr/bin/fusermount3 -uz "${PCLOUD_MOUNT:-%h/pCloudDrive}"
-ExecStart=%h/.local/bin/pcloudcc -u "${PCLOUD_USER}" -m "${PCLOUD_MOUNT:-%h/pCloudDrive}" --cache-size "${PCLOUD_CACHE_GB:-10}" --log-level WARNING
-ExecStopPost=-/usr/bin/fusermount3 -uz "${PCLOUD_MOUNT:-%h/pCloudDrive}"
+ExecStartPre=/usr/bin/mkdir -p "${PCLOUD_MOUNT}"
+ExecStartPre=-/usr/bin/fusermount3 -uz "${PCLOUD_MOUNT}"
+ExecStart=%h/.local/bin/pcloudcc -u "${PCLOUD_USER}" -m "${PCLOUD_MOUNT}" --cache-size "${PCLOUD_CACHE_GB}" --log-level WARNING
+ExecStopPost=-/usr/bin/fusermount3 -uz "${PCLOUD_MOUNT}"
 Restart=always
 RestartSec=10
 TimeoutStopSec=30
