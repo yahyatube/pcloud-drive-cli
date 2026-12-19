@@ -38,6 +38,10 @@
 #include <unistd.h>
 
 #include <net/if.h>
+#ifdef __APPLE__
+#include <ifaddrs.h>
+#include <net/if_dl.h>
+#endif
 
 #include <sys/ioctl.h>
 #include <sys/socket.h>
@@ -59,29 +63,48 @@ char *ptools_get_mac_addr() {
 
   memset(buffer, 0, sizeof(buffer));
 
+#ifdef __APPLE__
+  struct ifaddrs *ifap = NULL, *ifa;
+  if (getifaddrs(&ifap) == 0) {
+    for (ifa = ifap; ifa != NULL; ifa = ifa->ifa_next) {
+      if (ifa->ifa_addr && ifa->ifa_addr->sa_family == AF_LINK &&
+          !(ifa->ifa_flags & IFF_LOOPBACK)) {
+        struct sockaddr_dl *sdl = (struct sockaddr_dl *)ifa->ifa_addr;
+        if (sdl->sdl_alen == 6) {
+          unsigned char *mac = (unsigned char *)LLADDR(sdl);
+          if (mac[0] || mac[1] || mac[2] || mac[3] || mac[4] || mac[5]) {
+            snprintf(buffer, sizeof(buffer), "%.2x%.2x%.2x%.2x%.2x%.2x",
+                     mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+            break;
+          }
+        }
+      }
+    }
+    freeifaddrs(ifap);
+  }
+#else
   int fd;
   struct ifreq ifr;
   char *iface = "eth0";
   unsigned char *mac;
 
   fd = socket(AF_INET, SOCK_DGRAM, 0);
+  if (fd >= 0) {
+    memset(&ifr, 0, sizeof(ifr));
+    ifr.ifr_addr.sa_family = AF_INET;
+    strncpy(ifr.ifr_name, iface, IFNAMSIZ - 1);
 
-  ifr.ifr_addr.sa_family = AF_INET;
-  strncpy(ifr.ifr_name, iface, IFNAMSIZ - 1);
-
-  ioctl(fd, SIOCGIFHWADDR, &ifr);
-
-  close(fd);
-
-  mac = (unsigned char *)ifr.ifr_hwaddr.sa_data;
-
-  sprintf(buffer, "%.2x%.2x%.2x%.2x%.2x%.2x", mac[0], mac[1], mac[2], mac[3],
-          mac[4], mac[5]);
-  buffer[12] = 0;
+    if (ioctl(fd, SIOCGIFHWADDR, &ifr) == 0) {
+      mac = (unsigned char *)ifr.ifr_hwaddr.sa_data;
+      snprintf(buffer, sizeof(buffer), "%.2x%.2x%.2x%.2x%.2x%.2x",
+               mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    }
+    close(fd);
+  }
+#endif
 
   if (buffer[0] == 0) {
     return putil_strdup("GENERIC_MAC");
-
   } else {
     return putil_strdup(buffer);
   }
